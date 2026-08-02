@@ -286,6 +286,51 @@
   </div>
 
   <div class="sec-header" style="margin-top:24px">
+    <div class="sec-label">Featured Project</div>
+    <div class="sec-title">ETL Automation</div>
+  </div>
+  <div class="project-card">
+    <div class="project-header">
+      <div>
+        <div class="project-name">ETL Automation <span style="font-weight:400;color:var(--muted);font-size:13px">(Databricks + PySpark + Great Expectations)</span></div>
+        <div class="project-sub">PySpark Data Quality Validation Framework · Insurance Domain</div>
+        <div class="badge-row">
+          <span class="badge badge-green">43 Tests · 12 Validators</span>
+          <span class="badge badge-blue">Databricks Unity Catalog</span>
+          <span class="badge badge-amber">SCD1/SCD2 · Dual-Tool Validation</span>
+          <span class="badge badge-green">pytest · Allure</span>
+        </div>
+      </div>
+      <a href="https://github.com/VinodAWSDevOps/pyspark-dq-validation-framework" target="_blank" class="btn btn-outline" style="font-size:10px;padding:6px 12px">GitHub ↗</a>
+    </div>
+    <div class="project-body">
+      <div class="metrics-grid">
+        <div class="metric"><div class="metric-val">43</div><div class="metric-lbl">Total Tests</div></div>
+        <div class="metric"><div class="metric-val">200</div><div class="metric-lbl">Defects Seeded</div></div>
+        <div class="metric"><div class="metric-val">$111.99M</div><div class="metric-lbl">Gold Reconciled</div></div>
+        <div class="metric"><div class="metric-val">3.1s</div><div class="metric-lbl">Avg Query Time</div></div>
+      </div>
+      <div class="layers-title">Architecture — 8 Layers</div>
+      <div class="layers">
+        <div class="layer l1"><span class="layer-num">01</span><span class="layer-name">Source</span><span class="layer-tech">Faker · seed 42 · 16,800 records</span><span class="layer-tests" style="color:#5fb89e">—</span></div>
+        <div class="layer l2"><span class="layer-num">02</span><span class="layer-name">Ingestion · Bronze</span><span class="layer-tech">PySpark 3.5 · Delta</span><span class="layer-tests" style="color:#5b8def">—</span></div>
+        <div class="layer l3"><span class="layer-num">03</span><span class="layer-name">Transformation · Silver</span><span class="layer-tech">SCD1/SCD2 · MERGE</span><span class="layer-tests" style="color:#8b94d6">—</span></div>
+        <div class="layer l4"><span class="layer-num">04</span><span class="layer-name">Core Validation</span><span class="layer-tech">SQL · pytest 9.1 · 9 validators</span><span class="layer-tests" style="color:#d68a4f">27 tests</span></div>
+        <div class="layer l5"><span class="layer-num">05</span><span class="layer-name">Reconciliation, E2E &amp; Perf</span><span class="layer-tech">Gold vs Silver · timing</span><span class="layer-tests" style="color:#7fbf63">13 tests</span></div>
+        <div class="layer l6"><span class="layer-num">06</span><span class="layer-name">Dual-Tool Validation</span><span class="layer-tech">Great Expectations 1.19</span><span class="layer-tests" style="color:#e0bb5e">3 tests</span></div>
+        <div class="layer l7"><span class="layer-num">07</span><span class="layer-name">Target · Unity Catalog</span><span class="layer-tech">insurance_dq_qa</span><span class="layer-tests" style="color:#5b8def">16,430 rows</span></div>
+        <div class="layer l8"><span class="layer-num">08</span><span class="layer-name">Report</span><span class="layer-tech">Allure 2.x · pytest markers</span><span class="layer-tests" style="color:#9aa6b8">10 findings</span></div>
+      </div>
+      <div class="layers-title" style="margin-top:14px">Screenshots</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <div class="cert-thumb" style="height:110px" onclick="openCert('TY_project/1.jpg')"><img src="TY_project/1.jpg" alt="Pipeline run screenshot"></div>
+        <div class="cert-thumb" style="height:110px" onclick="openCert('TY_project/2.jpg')"><img src="TY_project/2.jpg" alt="Test suite screenshot"></div>
+        <div class="cert-thumb" style="height:110px" onclick="openCert('TY_project/3.jpg')"><img src="TY_project/3.jpg" alt="Allure report screenshot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-header" style="margin-top:24px">
     <div class="sec-label">Other Repositories</div>
     <div class="sec-title">More on GitHub</div>
   </div>
