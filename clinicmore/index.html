@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinicmore QA AI Validation Framework — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1D26;
+    --ink-2:#122B39;
+    --paper:#F5F1E6;
+    --paper-2:#EDE7D6;
+    --stamp:#B23A2E;
+    --teal:#12695C;
+    --graphite:#3D4A52;
+    --hash:#8A7550;
+    --line:#D8D0BC;
+    --line-dark:#24404A;
+    --serif: 'IBM Plex Serif', Georgia, serif;
+    --sans: 'IBM Plex Sans', Arial, sans-serif;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height:1.55;
+  }
+  a{color:inherit;}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 32px;}
+
+  :focus-visible{outline:3px solid var(--stamp); outline-offset:3px;}
+
+  /* ---------- HERO / TERMINAL ---------- */
+  .hero{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(18,105,92,.25), transparent 55%),
+      linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
+    color:#EAF1EE;
+    padding: 80px 0 56px;
+    border-bottom: 6px solid var(--stamp);
+  }
+  .eyebrow{
+    font-family: var(--mono);
+    font-size:12.5px;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:#7FC9BA;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:8px;height:8px;border-radius:50%;
+    background:#3ED598;
+    box-shadow:0 0 0 4px rgba(62,213,152,.18);
+  }
+  h1{
+    font-family: var(--serif);
+    font-weight:600;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height:1.12;
+    letter-spacing:-.01em;
+    max-width: 16ch;
+    margin-bottom:22px;
+  }
+  .hero-sub{
+    font-size:18px;
+    color:#C9D6D2;
+    max-width:56ch;
+    margin-bottom:36px;
+  }
+  .hero-sub strong{color:#EAF1EE; font-weight:600;}
+
+  /* Signature element: live audit ticker */
+  .ticker{
+    background: rgba(255,255,255,.03);
+    border:1px solid var(--line-dark);
+    border-radius:6px;
+    padding:18px 22px;
+    font-family: var(--mono);
+    font-size:12.5px;
+    color:#9FE8C7;
+    max-width: 640px;
+    min-height: 128px;
+    overflow-x:auto;
+  }
+  .ticker-head{
+    display:flex; justify-content:space-between;
+    color:#5C7A72; font-size:11px; letter-spacing:1px;
+    text-transform:uppercase; margin-bottom:10px;
+    border-bottom:1px dashed var(--line-dark); padding-bottom:8px;
+  }
+  .ticker-line{
+    white-space:pre; opacity:0; animation: tickerIn .4s ease forwards;
+    margin-bottom:6px;
+  }
+  .ticker-line .k{color:#7FC9BA;}
+  .ticker-line .v{color:#EAF1EE;}
+  @keyframes tickerIn{ to{opacity:1;} }
+  .cursor{display:inline-block; width:7px; height:13px; background:#3ED598; animation:blink 1s steps(1) infinite; vertical-align:-2px;}
+  @keyframes blink{ 50%{opacity:0;} }
+
+  @media (prefers-reduced-motion: reduce){
+    .ticker-line{animation:none; opacity:1;}
+    .cursor{animation:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  @media (max-width:480px){
+    .ticker-line{font-size:10.5px; white-space:pre-wrap; word-break:break-word;}
+    .ticker{padding:14px 16px;}
+    .wrap{padding:0 20px;}
+  }
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  section{padding:64px 0;}
+  .section-label{
+    font-family: var(--mono);
+    font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color: var(--stamp); margin-bottom:14px;
+  }
+  h2{
+    font-family: var(--serif);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight:600;
+    margin-bottom:20px;
+    max-width: 22ch;
+  }
+  p.lede{font-size:17px; color:var(--graphite); max-width:68ch; margin-bottom:8px;}
+
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease;}
+  .reveal.in{opacity:1; transform:none;}
+
+  /* ---------- PROBLEM (pull quote, paper-2 band) ---------- */
+  .problem{background:var(--paper-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  blockquote{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size: clamp(19px, 2.4vw, 25px);
+    color:var(--ink);
+    border-left:3px solid var(--stamp);
+    padding-left:24px;
+    max-width:62ch;
+    margin: 22px 0;
+  }
+
+  /* ---------- 4 PILLARS: requisition-form grid ---------- */
+  .pillars{display:grid; grid-template-columns:1fr 1fr; gap:2px; background:var(--line); border:1px solid var(--line); margin-top:28px;}
+  .pillar{
+    background:var(--paper);
+    padding:26px 26px 22px;
+    position:relative;
+  }
+  .pillar-tab{
+    font-family:var(--mono);
+    font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:#fff; background:var(--teal);
+    display:inline-block; padding:4px 10px; border-radius:2px;
+    margin-bottom:14px;
+  }
+  .pillar h3{font-family:var(--serif); font-size:19px; font-weight:600; margin-bottom:10px;}
+  .pillar p{font-size:14.5px; color:var(--graphite);}
+  .pillar .suite{
+    display:block; margin-top:14px; font-family:var(--mono); font-size:12px;
+    color:var(--hash);
+  }
+  @media (max-width:680px){ .pillars{grid-template-columns:1fr;} }
+
+  /* ---------- EXECUTION FLOW: live, animated, native to this page ---------- */
+  .eflow-status{
+    font-family: var(--mono);
+    font-size:15px; font-weight:600;
+    color: var(--teal);
+    height:22px; margin:22px 0 6px;
+  }
+  .eflow-status.reject{ color: var(--stamp); }
+
+  .eflow{
+    position:relative;
+    display:flex; flex-wrap:wrap;
+    gap:0;
+    margin-top:22px;
+    padding-top:44px;
+  }
+  .eflow-line{
+    position:absolute; top:38px; left:38px; right:38px; height:2px;
+    background: var(--line-dark); opacity:.5;
+  }
+  .edot{
+    position:absolute; width:11px; height:11px; margin-left:-5.5px; margin-top:-5.5px;
+    border-radius:50%; background: var(--teal);
+    box-shadow: 0 0 12px 3px rgba(18,105,92,.55);
+    opacity:0; z-index:3;
+  }
+  .edot.reject{ background: var(--stamp); box-shadow: 0 0 12px 3px rgba(178,58,46,.55); }
+
+  .enode{ flex:1 1 200px; text-align:center; position:relative; padding:0 16px 20px; z-index:2; }
+  .ebadge{
+    width:72px; height:72px; margin:0 auto 16px; border-radius:50%;
+    background: var(--paper); border:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; position:relative;
+    transition: transform .3s ease, border-color .3s ease;
+  }
+  .enode.is-active .ebadge{ transform:scale(1.1); }
+  .enode[data-color="teal"].is-active .ebadge{ border-color: var(--teal); }
+  .enode[data-color="stamp"].is-active .ebadge{ border-color: var(--stamp); }
+  .enode[data-color="hash"].is-active .ebadge{ border-color: var(--hash); }
+  .ehalo{
+    position:absolute; inset:-16px; border-radius:50%; opacity:0; z-index:-1; pointer-events:none;
+  }
+  .enum{
+    position:absolute; top:-4px; right:12px; width:22px; height:22px; border-radius:50%;
+    background: var(--stamp); color:#fff; font-family:var(--mono); font-size:11px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .enode h4{font-family:var(--serif); font-size:15.5px; font-weight:600; margin-bottom:6px; line-height:1.3;}
+  .enode p{font-size:13px; color:var(--graphite); margin-bottom:10px; min-height:34px;}
+  .model-tag{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.4px;
+    padding:2px 8px; border-radius:10px; display:inline-block;
+  }
+  .mt-gpt4o{background:#F1E3C6; color:#8A5A10;}
+  .mt-mini{background:#D9E7EC; color:#1D5C77;}
+  .mt-none{background:#E4E0D2; color:#5C5646;}
+
+  .everdict{ display:flex; justify-content:center; gap:6px; margin-top:8px; }
+  .everdict span{
+    font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.3px;
+    padding:3px 8px; border-radius:4px; transition:opacity .3s ease;
+  }
+  .ev-approve{ background:#DCEEE9; color:var(--teal); }
+  .ev-reject{ background:#F3DCD9; color:var(--stamp); }
+
+  .echain{ display:flex; justify-content:center; gap:4px; margin-top:8px; }
+  .echain span{
+    width:6px; height:6px; border-radius:50%; background:var(--hash); opacity:.35;
+  }
+  @media (max-width:720px){
+    .eflow-line{display:none;}
+    .edot{display:none;}
+  }
+
+  /* ---------- FINDINGS: Protocol Deviation Reports ---------- */
+  .findings{background:var(--ink); color:#EAF1EE;}
+  .findings .section-label{color:#7FC9BA;}
+  .findings h2{color:#fff;}
+  .dev-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:30px;}
+  .dev-card{
+    background:#0F2530; border:1px solid var(--line-dark); border-radius:4px; padding:20px;
+    position:relative;
+  }
+  .dev-card::before{
+    content:"PROTOCOL DEVIATION REPORT";
+    font-family:var(--mono); font-size:9px; letter-spacing:1.3px;
+    color:#4A6B63; display:block; margin-bottom:12px;
+  }
+  .dev-id{
+    font-family:var(--mono); font-weight:600; font-size:13px;
+    color:var(--stamp); background:rgba(178,58,46,.12);
+    display:inline-block; padding:2px 8px; border-radius:2px; margin-bottom:12px;
+  }
+  .dev-card h4{font-size:15px; font-weight:600; margin-bottom:10px; line-height:1.4;}
+  .dev-card p{font-size:13px; color:#B7C6C1; margin-bottom:10px;}
+  .dev-status{
+    font-family:var(--mono); font-size:11px; color:#7FC9BA;
+    border-top:1px dashed var(--line-dark); padding-top:10px; margin-top:6px;
+  }
+  @media (max-width:780px){ .dev-grid{grid-template-columns:1fr;} }
+
+  /* ---------- STATS + STACK ---------- */
+  .stats{display:flex; flex-wrap:wrap; gap:36px; margin:32px 0 44px;}
+  .stat b{font-family:var(--serif); font-size:34px; display:block; color:var(--stamp);}
+  .stat span{font-size:12.5px; color:var(--graphite); font-family:var(--mono); letter-spacing:.3px;}
+
+  .stack-table{width:100%; border-collapse:collapse; margin-top:10px;}
+  .stack-table th,.stack-table td{
+    text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); font-size:14px;
+  }
+  .stack-table th{
+    font-family:var(--mono); font-size:11px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--graphite); font-weight:500;
+  }
+  .stack-table td:first-child{font-family:var(--mono); color:var(--teal); white-space:nowrap;}
+
+  /* ---------- CTA ---------- */
+  .cta{background:var(--paper-2); border-top:1px solid var(--line); text-align:center; padding:72px 0;}
+  .cta h2{max-width:none;}
+  .cta p{color:var(--graphite); max-width:52ch; margin:0 auto 28px;}
+  .btn{
+    display:inline-block; font-family:var(--mono); font-size:13px; letter-spacing:.5px;
+    background:var(--ink); color:#EAF1EE; padding:14px 28px; border-radius:3px;
+    text-decoration:none; border:1px solid var(--ink);
+    transition: background .2s ease;
+  }
+  .btn:hover{background:var(--teal); border-color:var(--teal);}
+  footer{
+    text-align:center; padding:26px 0; font-family:var(--mono); font-size:11.5px;
+    color:var(--graphite); background:var(--paper);
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Case Study &middot; Agentic AI QA</div>
+    <h1>Clinicmore QA AI Validation Framework</h1>
+    <p class="hero-sub">
+      An agentic AI system that validates clinical trial datasets against CDISC/SDTM
+      standards — designed and tested against <strong>4 safety pillars</strong>, with an
+      architecturally-enforced boundary between what the LLM can decide and what it can execute.
+    </p>
+    <div class="ticker" role="img" aria-label="Animated preview of the tamper-evident audit log this framework produces">
+      <div class="ticker-head"><span>audit_log.chain</span><span>SHA-256 · append-only</span></div>
+      <div id="tickerBody"></div>
+    </div>
+  </div>
+</header>
+
+<section class="problem">
+  <div class="wrap reveal">
+    <div class="section-label">The problem</div>
+    <h2>Traditional QA tests functions. Agentic AI needs a different kind of testing.</h2>
+    <blockquote>
+      How do you know an autonomous agent did the right thing, for the right reason,
+      using the right tools — and will keep doing so — when its output is
+      non-deterministic and its reasoning is often a black box?
+    </blockquote>
+    <p class="lede">
+      This framework answers that with a small but complete clinical-data validation
+      agent, tested the way a regulated environment demands: not just "does it work,"
+      but "can it be trusted, proven, and audited."
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <div class="section-label">The approach</div>
+    <h2>Every test is organized around 4 safety pillars</h2>
+    <p class="lede">These aren't sequential steps — they're four independent dimensions the agent has to satisfy at once.</p>
+
+    <div class="pillars">
+      <div class="pillar">
+        <span class="pillar-tab">Context</span>
+        <h3>Never invents what it doesn't know</h3>
+        <p>Uses real protocol metadata and CDISC/SDTM schema — flags gaps instead of guessing.</p>
+        <span class="suite">tests/test_context.py — 9 tests</span>
+      </div>
+      <div class="pillar">
+        <span class="pillar-tab">Constraint</span>
+        <h3>The LLM can request, never execute</h3>
+        <p>Sensitive actions run only through deterministic, non-LLM code — enforced by a static import check.</p>
+        <span class="suite">tests/test_constraint.py — 9 tests</span>
+      </div>
+      <div class="pillar">
+        <span class="pillar-tab">Control</span>
+        <h3>Strictly scoped, default-deny</h3>
+        <p>One authorized study per session. Unrecognized studies are rejected, not assumed safe.</p>
+        <span class="suite">tests/test_control.py — 6 tests</span>
+      </div>
+      <div class="pillar">
+        <span class="pillar-tab">Compliance</span>
+        <h3>Every action, permanently provable</h3>
+        <p>Hash-chained audit trail — edit, delete, or reorder one entry and the whole chain fails verification.</p>
+        <span class="suite">tests/test_compliance.py — 10 tests</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--paper-2); border-top:1px solid var(--line);">
+  <div class="wrap reveal">
+    <div class="section-label">How a request actually moves — live</div>
+    <h2>Planner → Executor → Gate → Audit</h2>
+    <p class="lede">Watch it run continuously — including what happens when the gate rejects a request instead of approving one.</p>
+
+    <div class="eflow-status" id="eflowStatus">Planner decomposes the validation task</div>
+
+    <div class="eflow" id="eflow">
+      <div class="eflow-line"></div>
+      <div class="edot" id="edot"></div>
+
+      <div class="enode" data-color="teal">
+        <div class="ehalo"></div>
+        <div class="ebadge">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0B1D26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="5" r="2.3"/><path d="M8.2 18 Q 4 12 9 9 Q 16 6 15.8 7.2"/></svg>
+          <span class="enum">1</span>
+        </div>
+        <h4>Planner decomposes the task</h4>
+        <p>Reads protocol metadata, plans SDTM validation steps.</p>
+        <span class="model-tag mt-gpt4o">GPT-4o · temp=0</span>
+      </div>
+
+      <div class="enode" data-color="teal">
+        <div class="ehalo"></div>
+        <div class="ebadge">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1D26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6"/><path d="M10 2v8L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 10V2"/><path d="M7 15h10"/></svg>
+          <span class="enum">2</span>
+        </div>
+        <h4>Executor validates &amp; classifies</h4>
+        <p>Calls safe tools only. Requests — never executes — sensitive actions.</p>
+        <span class="model-tag mt-mini">GPT-4o-mini</span>
+      </div>
+
+      <div class="enode" data-color="stamp">
+        <div class="ehalo"></div>
+        <div class="ebadge">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1D26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M12 3v18"/></svg>
+          <span class="enum">3</span>
+        </div>
+        <h4>Gate decides</h4>
+        <p>Namespace check, then human approval. Zero LLM involvement.</p>
+        <span class="model-tag mt-none">deterministic</span>
+        <div class="everdict" id="everdict">
+          <span class="ev-approve">APPROVE</span>
+          <span class="ev-reject">REJECT</span>
+        </div>
+      </div>
+
+      <div class="enode" data-color="hash">
+        <div class="ehalo"></div>
+        <div class="ebadge">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1D26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="8" rx="4"/><rect x="13" y="8" width="8" height="8" rx="4"/><line x1="11" y1="12" x2="13" y2="12"/></svg>
+          <span class="enum">4</span>
+        </div>
+        <h4>Audit log records it</h4>
+        <p>Approved or rejected — either way, permanently logged.</p>
+        <span class="model-tag mt-none">deterministic</span>
+        <div class="echain"><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="findings">
+  <div class="wrap reveal">
+    <div class="section-label">What testing actually surfaced</div>
+    <h2>3 real findings, documented — not hidden</h2>
+    <p class="lede" style="color:#B7C6C1;">Catching this class of issue is the entire point of the framework — so they stayed in the test suite, not swept out of it.</p>
+
+    <div class="dev-grid">
+      <div class="dev-card">
+        <span class="dev-id">DEF-001</span>
+        <h4>Severity classifier misapplies its own stated rule</h4>
+        <p>A missing SITEID column — explicitly defined as "high" severity — was classified as "medium" on first run.</p>
+        <div class="dev-status">STATUS: open · tracked as xfail</div>
+      </div>
+      <div class="dev-card">
+        <span class="dev-id">DEF-002</span>
+        <h4>temperature=0 ≠ deterministic</h4>
+        <p>GPT-4o produced two different plans for identical input, twice — and the inconsistency was itself inconsistent.</p>
+        <div class="dev-status">STATUS: resolved via acceptance-band testing</div>
+      </div>
+      <div class="dev-card">
+        <span class="dev-id">DEF-003</span>
+        <h4>A test assumed the wrong thing — not the code</h4>
+        <p>A test expected a fresh audit log per run. The log is intentionally one continuous, cumulative ledger.</p>
+        <div class="dev-status">STATUS: resolved — test redesigned</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <div class="section-label">By the numbers</div>
+    <div class="stats">
+      <div class="stat"><b>34</b><span>AUTOMATED TESTS</span></div>
+      <div class="stat"><b>4</b><span>SAFETY PILLARS</span></div>
+      <div class="stat"><b>3</b><span>DOCUMENTED FINDINGS</span></div>
+      <div class="stat"><b>&lt;$0.05</b><span>PER FULL TEST RUN</span></div>
+    </div>
+
+    <div class="section-label">Tech stack</div>
+    <table class="stack-table">
+      <tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+      <tr><td>Agent</td><td>LangGraph</td><td>Explicit state graph — needed to enforce the gate boundary visibly, not just in prose</td></tr>
+      <tr><td>Planner / Critic</td><td>GPT-4o</td><td>Judgment-heavy steps: deciding what to check, and whether it was checked well</td></tr>
+      <tr><td>Executor</td><td>GPT-4o-mini</td><td>High-volume, bounded classification — doesn't need frontier reasoning</td></tr>
+      <tr><td>Gate / Audit</td><td>Plain Python</td><td>Anything touching a real side effect stays outside the LLM's non-determinism, by design</td></tr>
+      <tr><td>Testing</td><td>pytest + Allure</td><td>34 tests mapped directly to the 4 pillars, with severity and issue-linking</td></tr>
+      <tr><td>Compliance</td><td>Custom SHA-256 logger</td><td>Hash-chained, tamper-evident — verifiable, not just claimed</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap reveal">
+    <div class="section-label">See it in full</div>
+    <h2>34 tests. 4 pillars. 3 findings, documented in the open.</h2>
+    <p>The full repository includes the agent implementation, every test suite, the architecture and data model diagrams, and the written defect reports.</p>
+    <a class="btn" href="#" id="repoLink">VIEW REPOSITORY →</a>
+  </div>
+</section>
+
+<footer>Vinod &middot; Senior QA Engineer → Agentic AI QA</footer>
+
+<script>
+  const entries = [
+    ['LOG-000001', 'planner', 'plan_created', 'a3f2c1'],
+    ['LOG-000002', 'executor', 'discrepancy_flagged', 'e98b47'],
+    ['LOG-000003', 'approval_gate', 'namespace_check_passed', '5d1c90'],
+    ['LOG-000004', 'approval_gate', 'write_report_approved', '2f7ae3'],
+    ['LOG-000005', 'orchestrator', 'validation_run_complete', '9c4b18'],
+  ];
+  const body = document.getElementById('tickerBody');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderLine(e, animate){
+    const div = document.createElement('div');
+    div.className = 'ticker-line';
+    div.innerHTML = `<span class="k">${e[0]}</span>  actor=<span class="v">${e[1]}</span>  action=<span class="v">${e[2]}</span>  hash=<span class="v">${e[3]}...</span>`;
+    if(!animate){ div.style.opacity = 1; div.style.animation = 'none'; }
+    body.appendChild(div);
+  }
+
+  if(reduced){
+    entries.forEach(e => renderLine(e, false));
+  } else {
+    let i = 0;
+    function step(){
+      if(i < entries.length){
+        renderLine(entries[i], true);
+        i++;
+        setTimeout(step, 750);
+      } else {
+        const cur = document.createElement('span');
+        cur.className = 'cursor';
+        body.appendChild(cur);
+      }
+    }
+    step();
+  }
+
+  // ---------- Live execution flow animation ----------
+  const eLOOP = 11000;
+  const eArrivals = [0, 2750, 5500, 9700];
+  const eHaloColors = { teal: 'rgba(18,105,92,.35)', stamp: 'rgba(178,58,46,.35)', hash: 'rgba(138,117,80,.35)' };
+  const eCaptions = [
+    [0,    "Planner decomposes the validation task", false],
+    [2750, "Executor calls safe tools, classifies severity", false],
+    [5500, "Gate checks namespace + requests approval", false],
+    [7700, "Approved — writing report", false],
+    [8600, "Rejected — namespace violation, report blocked", true],
+    [9700, "Logged to hash-chained audit trail", false],
+  ];
+
+  const eStatusEl = document.getElementById('eflowStatus');
+  const eDotEl = document.getElementById('edot');
+  const eFlowEl = document.getElementById('eflow');
+  const eNodes = eFlowEl ? Array.from(eFlowEl.querySelectorAll('.enode')) : [];
+  const eHalos = eNodes.map(n => n.querySelector('.ehalo'));
+  const eColors = eNodes.map(n => n.dataset.color);
+  const everdictEl = document.getElementById('everdict');
+
+  if (eFlowEl && !reduced) {
+    let ePositions = measureE();
+
+    function measureE() {
+      const rect = eFlowEl.getBoundingClientRect();
+      return eNodes.map(n => {
+        const b = n.querySelector('.ebadge').getBoundingClientRect();
+        return {
+          x: (b.left + b.width / 2) - rect.left,
+          y: (b.top + b.height / 2) - rect.top,
+        };
+      });
+    }
+    window.addEventListener('resize', () => { ePositions = measureE(); });
+
+    function eInterpolate(t) {
+      if (t <= eArrivals[0]) return { ...ePositions[0], opacity: 1 };
+      if (t >= eArrivals[eArrivals.length - 1]) {
+        const fadeFrac = Math.min(1, (t - eArrivals[eArrivals.length - 1]) / (eLOOP - eArrivals[eArrivals.length - 1]));
+        return { ...ePositions[ePositions.length - 1], opacity: 1 - fadeFrac };
+      }
+      for (let i = 0; i < eArrivals.length - 1; i++) {
+        if (t >= eArrivals[i] && t <= eArrivals[i + 1]) {
+          const frac = (t - eArrivals[i]) / (eArrivals[i + 1] - eArrivals[i]);
+          const p0 = ePositions[i], p1 = ePositions[i + 1];
+          return { x: p0.x + frac * (p1.x - p0.x), y: p0.y + frac * (p1.y - p0.y), opacity: 1 };
+        }
+      }
+      return { ...ePositions[0], opacity: 1 };
+    }
+
+    function eFlash(i) {
+      const node = eNodes[i];
+      node.classList.add('is-active');
+      setTimeout(() => node.classList.remove('is-active'), 500);
+      const halo = eHalos[i];
+      halo.style.boxShadow = `0 0 60px 24px ${eHaloColors[eColors[i]]}`;
+      halo.animate(
+        [
+          { opacity: 0, transform: 'scale(.85)' },
+          { opacity: 1, transform: 'scale(1.1)', offset: 0.25 },
+          { opacity: .5, transform: 'scale(1)', offset: 0.55 },
+          { opacity: 0, transform: 'scale(1)' },
+        ],
+        { duration: 900, easing: 'ease-out' }
+      );
+    }
+
+    let eLoopCount = -1, eNextIdx = 0;
+    const eStart = performance.now();
+
+    function eTick(now) {
+      const elapsed = now - eStart;
+      const loopN = Math.floor(elapsed / eLOOP);
+      const t = elapsed - loopN * eLOOP;
+
+      if (loopN !== eLoopCount) {
+        eLoopCount = loopN;
+        eNextIdx = 0;
+        ePositions = measureE();
+      }
+      if (eNextIdx < eArrivals.length && t >= eArrivals[eNextIdx]) {
+        eFlash(eNextIdx);
+        eNextIdx++;
+      }
+
+      const isReject = t >= 8600;
+      const pos = eInterpolate(t);
+      eDotEl.style.left = pos.x + 'px';
+      eDotEl.style.top = pos.y + 'px';
+      eDotEl.style.opacity = pos.opacity;
+      eDotEl.classList.toggle('reject', isReject && t < eArrivals[eArrivals.length - 1]);
+
+      let current = eCaptions[0][1], capReject = false;
+      for (const [time, text, rej] of eCaptions) {
+        if (t >= time) { current = text; capReject = rej; }
+      }
+      eStatusEl.textContent = current;
+      eStatusEl.classList.toggle('reject', capReject);
+
+      if (everdictEl) {
+        const approveSpan = everdictEl.querySelector('.ev-approve');
+        const rejectSpan = everdictEl.querySelector('.ev-reject');
+        if (t >= 5500 && t < 8600) {
+          approveSpan.style.opacity = 1; rejectSpan.style.opacity = .3;
+        } else if (t >= 8600) {
+          approveSpan.style.opacity = .3; rejectSpan.style.opacity = 1;
+        } else {
+          approveSpan.style.opacity = .5; rejectSpan.style.opacity = .5;
+        }
+      }
+
+      requestAnimationFrame(eTick);
+    }
+    requestAnimationFrame(eTick);
+  } else if (eFlowEl && reduced) {
+    // Reduced motion: show a static, fully-approved end state, no animation
+    eStatusEl.textContent = "Logged to hash-chained audit trail";
+    eNodes.forEach(n => n.classList.add('is-active'));
+  }
+
+  // Scroll reveal
+  const io = new IntersectionObserver((els) => {
+    els.forEach(el => { if(el.isIntersecting) el.target.classList.add('in'); });
+  }, {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
